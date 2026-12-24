@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<h1>Verify a document</h1>
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <p>Upload the file<br><input type="file" name="file"></p>
+  <p>Verification ID<br><input name="code" placeholder="DOC-1A2B3C4D"></p>
+  <button>Verify</button>
+</form>
+{% if result %}<div class="box"><h2>{{ result }}</h2>
+{% if doc %}<p>{{ doc.doc_type }} issued to {{ doc.holder }}<br>ID: {{ doc.code }}<br>Issued: {{ doc.issued_at }} UTC</p>{% endif %}
+{% if result == "ID is registered" %}<p>Upload the file too, to check that it was not changed.</p>{% endif %}</div>{% endif %}
+{% endblock %}

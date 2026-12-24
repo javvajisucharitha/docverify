@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Verification</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:760px;margin:auto;padding:16px;color:#172a3a;background:#f4f7f8}
+  nav{display:flex;gap:16px;align-items:center;border-bottom:3px solid #14665a;padding-bottom:8px}
+  nav form{margin:0}
+  input,button{font:inherit;padding:8px;margin:4px 0;max-width:100%}
+  button{background:#14665a;color:#fff;border:0;border-radius:4px;cursor:pointer}
+  .box{border:2px solid;padding:12px;margin:12px 0;background:#fff}
+  .wrap{overflow-x:auto} table{border-collapse:collapse;width:100%} td,th{border-bottom:1px solid #ccd;padding:6px;text-align:left}
+</style>
+<nav><a href="/">Verify</a><a href="/admin">Admin</a>
+{% if session.admin %}<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Log out</button></form>{% endif %}</nav>
+{% for message in get_flashed_messages() %}<p class="box">{{ message }}</p>{% endfor %}
+{% block body %}{% endblock %}

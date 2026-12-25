@@ -143,23 +143,4 @@ def export():
     out = io.StringIO()
     w = csv.writer(out)
     w.writerow(["ID", "Holder", "Type", "Status", "Issued (UTC)"])
-    for d in db().execute("SELECT * FROM documents ORDER BY id DESC"):
-        row = [d["code"], d["holder"], d["doc_type"], d["status"], d["issued_at"]]
-        # stop spreadsheet apps from running typed text as a formula
-        w.writerow(["'" + v if v.startswith(("=", "+", "-", "@")) else v for v in row])
-    return Response(out.getvalue(), mimetype="text/csv",
-                    headers={"Content-Disposition": "attachment; filename=documents.csv"})
-
-
-@app.post("/revoke/<int:doc_id>")
-@login_required
-def revoke(doc_id):
-    db().execute("UPDATE documents SET status='revoked' WHERE id=?", (doc_id,))
-    db().commit()
-    return redirect(url_for("admin"))
-
-
-init_db()
-
-if __name__ == "__main__":
-    app.run()
+    for d in db().execute("SELECT * FROM

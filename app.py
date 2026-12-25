@@ -1,6 +1,6 @@
-import hashlib, os, secrets, sqlite3
+import csv, hashlib, io, os, secrets, sqlite3
 from functools import wraps
-from flask import Flask, abort, g, redirect, render_template, request, session, url_for, flash
+from flask import Flask, Response, abort, g, redirect, render_template, request, session, url_for, flash
 from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
@@ -130,7 +130,25 @@ def admin():
         return redirect(url_for("admin"))
     docs = db().execute("SELECT * FROM documents ORDER BY id DESC").fetchall()
     logs = db().execute("SELECT * FROM logs ORDER BY id DESC LIMIT 10").fetchall()
-    return render_template("admin.html", docs=docs, logs=logs)
+    counts = dict(db().execute("SELECT result, COUNT(*) FROM logs GROUP BY result").fetchall())
+    chart = [(name, counts.get(name, 0)) for name in ("Genuine", "Not verified", "Revoked", "ID is registered")]
+    return render_template("admin.html", docs=docs, logs=logs, chart=chart,
+                           top=max([n for _, n in chart] + [1]), checks=sum(counts.values()),
+                           revoked=sum(d["status"] == "revoked" for d in docs))
+
+
+@app.route("/export")
+@login_required
+def export():
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(["ID", "Holder", "Type", "Status", "Issued (UTC)"])
+    for d in db().execute("SELECT * FROM documents ORDER BY id DESC"):
+        row = [d["code"], d["holder"], d["doc_type"], d["status"], d["issued_at"]]
+        # stop spreadsheet apps from running typed text as a formula
+        w.writerow(["'" + v if v.startswith(("=", "+", "-", "@")) else v for v in row])
+    return Response(out.getvalue(), mimetype="text/csv",
+                    headers={"Content-Disposition": "attachment; filename=documents.csv"})
 
 
 @app.post("/revoke/<int:doc_id>")

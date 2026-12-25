@@ -3,15 +3,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Document Verification</title>
 <style>
-  body{font-family:system-ui,sans-serif;max-width:760px;margin:auto;padding:16px;color:#172a3a;background:#f4f7f8}
-  nav{display:flex;gap:16px;align-items:center;border-bottom:3px solid #14665a;padding-bottom:8px}
-  nav form{margin:0}
-  input,button{font:inherit;padding:8px;margin:4px 0;max-width:100%}
-  button{background:#14665a;color:#fff;border:0;border-radius:4px;cursor:pointer}
-  .box{border:2px solid;padding:12px;margin:12px 0;background:#fff}
-  .wrap{overflow-x:auto} table{border-collapse:collapse;width:100%} td,th{border-bottom:1px solid #ccd;padding:6px;text-align:left}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:#f6f8fb;color:#111827;display:flex;min-height:100vh}
+  aside{width:220px;flex:none;background:#08123a;color:#fff;padding:20px 14px}
+  aside b{display:block;font-size:1.15rem;margin-bottom:24px}
+  aside a,aside button{display:block;width:100%;text-align:left;color:#b8c4e8;text-decoration:none;background:none;border:0;padding:10px 12px;margin:2px 0;border-radius:8px;font:inherit;cursor:pointer}
+  aside a:hover,aside a.on{background:#1324b0;color:#22e0f0}
+  main{flex:1;min-width:0;padding:24px}
+  h1{font-size:1.35rem;margin-top:0} h2{font-size:1.05rem;margin-top:0}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 6px #0000000d}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+  .num{font-size:2rem;font-weight:700}
+  input{font:inherit;padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;margin:4px 4px 4px 0;max-width:100%}
+  .btn{font:inherit;background:#14b8a6;color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+  .box{padding:14px 18px;border-radius:10px;background:#e0e7ff;margin-bottom:16px}
+  .good{background:#d1fae5;color:#065f46} .bad{background:#fee2e2;color:#991b1b}
+  .bars{display:flex;gap:28px;align-items:flex-end;height:190px}
+  .bars div{flex:1;text-align:center;font-size:.85rem}
+  .bars i{display:block;background:linear-gradient(#22e0f0,#1324b0);border-radius:8px 8px 0 0;margin:4px auto;width:34px;min-height:3px}
+  .wrap{overflow-x:auto} table{width:100%;border-collapse:collapse} th,td{text-align:left;padding:10px;border-bottom:1px solid #eef0f4;white-space:nowrap}
+  th{color:#6b7280;font-weight:600}
+  .tag{padding:3px 10px;border-radius:20px;font-size:.85rem;background:#e0e7ff}
+  @media(max-width:700px){body{display:block}aside{width:auto}main{padding:12px}}
 </style>
-<nav><a href="/">Verify</a><a href="/admin">Admin</a>
-{% if session.admin %}<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Log out</button></form>{% endif %}</nav>
+<aside>
+  <b>&#128737; DocVerify</b>
+  <a href="/" class="{{ 'on' if request.path == '/' }}">Verify document</a>
+  <a href="/admin" class="{{ 'on' if request.path in ['/admin', '/login'] }}">Dashboard</a>
+  {% if session.admin %}<a href="/export">Download CSV</a>
+  <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Log out</button></form>{% endif %}
+</aside>
+<main>
 {% for message in get_flashed_messages() %}<p class="box">{{ message }}</p>{% endfor %}
 {% block body %}{% endblock %}
+</main>
